@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Hafs;src:url(fonts/KFGQPC_Hafs.otf)}
+@font-face{font-family:Markazi;src:url(fonts/MarkaziText.ttf);font-weight:400 700}
+@font-face{font-family:Readex;src:url(fonts/ReadexPro-Light.ttf);font-weight:300}
+@font-face{font-family:Readex;src:url(fonts/ReadexPro-Regular.ttf);font-weight:400}
+@font-face{font-family:Readex;src:url(fonts/ReadexPro-Medium.ttf);font-weight:500}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:var(--bg);color:var(--fg);position:relative;font-family:Readex}
+/* time-of-day themes: the "." of ذِكر. becomes the sun / moon */
+.morning{--bg:linear-gradient(180deg,#F6EBDD 0%,#F3DCC8 100%);--fg:#3A2A22;--soft:#8C6F5E;--orb:radial-gradient(circle at 50% 50%,#F2A65A 0%,#F4B97E 45%,rgba(244,185,126,0) 70%);--line:rgba(58,42,34,.18)}
+.evening{--bg:linear-gradient(180deg,#5B3E5E 0%,#C9876F 100%);--fg:#FBEDE3;--soft:#F3CDBE;--orb:radial-gradient(circle at 50% 50%,#FFD3A6 0%,#F7A985 40%,rgba(247,169,133,0) 70%);--line:rgba(251,237,227,.25)}
+.night{--bg:linear-gradient(180deg,#0C1424 0%,#18223A 100%);--fg:#EDE6D6;--soft:#8F9AB3;--orb:none;--line:rgba(237,230,214,.16)}
+.orb{position:absolute;width:900px;height:900px;border-radius:50%;background:var(--orb);filter:blur(6px);opacity:.85}
+.morning .orb{left:90px;top:-330px}
+.evening .orb{left:90px;bottom:-560px}
+.moon{position:absolute;left:470px;top:118px;width:140px;height:140px;display:none}
+
+.grain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay}
+.top{position:absolute;top:84px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:baseline}
+.logo{font-family:Markazi;font-weight:700;font-size:58px;line-height:1}
+.logo b{color:var(--dot)}
+.time{font-size:26px;font-weight:300;color:var(--soft);letter-spacing:.5px}
+.time span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dot);margin-left:12px;vertical-align:middle}
+.morning{--dot:#E8873A}.evening{--dot:#FFD3A6}.night{--dot:#EDE6D6}
+.box{position:absolute;top:300px;bottom:330px;left:110px;right:110px;display:flex;align-items:center;justify-content:center}
+.ar{width:100%;text-align:center}
+.ar.quran{font-family:Hafs;line-height:1.95}
+.ar.dhikr{font-family:Markazi;font-weight:600;line-height:1.55}
+.ar .o{color:var(--dot)}
+.bottom{position:absolute;bottom:84px;left:84px;right:84px}
+.rule{height:1px;background:var(--line);margin-bottom:30px;position:relative}
+.rule:after{content:"";position:absolute;right:50%;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--dot);transform:translateX(50%)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--soft);font-weight:300}
+.meta .c{font-weight:500;color:var(--fg)}
+.tag{font-size:22px;letter-spacing:1px}
+.seal{position:absolute;left:50%;bottom:68px;width:84px;height:84px;transform:translateX(-50%);color:var(--fg)}.seal circle{fill:var(--dot)}
+.meta{min-height:64px}
+</style></head>
+<body class="morning">
+<div class="orb"></div>
+<svg class="moon" viewBox="0 0 140 140"><defs><mask id="m"><rect width="140" height="140" fill="#fff"/><circle cx="98" cy="52" r="50" fill="#000"/></mask></defs><circle cx="70" cy="70" r="52" fill="#EDE6D6" mask="url(#m)"/></svg>
+<svg class="grain" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<div class="top"><div class="time" id="time"></div></div>
+<div class="box"><div class="ar" id="ar"></div></div>
+<svg class="seal" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="13" y="13" width="38" height="38"/><rect x="13" y="13" width="38" height="38" transform="rotate(45 32 32)"/></g><circle cx="32" cy="32" r="5" fill="currentColor"/></svg>
+<div class="bottom">
+  <div class="meta"><div id="ref"></div><div class="c" id="count"></div></div>
+</div>
+<script>
+const D=/*DATA*/{"theme":"morning","time":"٦:٣٠ ص · أذكار الصباح","kind":"dhikr","text":"","ref":"","count":""}/*END*/;
+document.body.className=D.theme;
+document.getElementById('time').innerHTML=D.time?'<span></span>'+D.time:'';
+const A=document.getElementById('ar');A.className='ar '+D.kind;A.textContent=D.text;
+document.getElementById('ref').textContent=D.ref||'';
+document.getElementById('count').textContent=D.count||'';
+document.fonts.ready.then(()=>{const b=document.querySelector('.box');let lo=30,hi=D.text.length<60?128:(D.kind==='quran'?96:92);
+while(hi-lo>1){const m=(lo+hi)>>1;A.style.fontSize=m+'px';(A.scrollHeight<=b.clientHeight)?lo=m:hi=m}A.style.fontSize=lo+'px'});
+</script></body></html>

@@ -1,0 +1,39 @@
+name: Post to Instagram
+on:
+  schedule:
+    - cron: '30 3 * * *'   # 06:30 Riyadh  -> morning adhkar
+    - cron: '0 14 * * *'   # 17:00 Riyadh  -> evening adhkar
+    - cron: '0 18 * * *'   # 21:00 Riyadh  -> ayah
+  workflow_dispatch:
+    inputs:
+      slot: {description: 'morning | evening | ayah', required: true, default: 'ayah'}
+      dry_run: {description: 'Render only, do not publish', type: boolean, default: true}
+permissions:
+  contents: write
+concurrency: {group: poster}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick slot
+        id: s
+        run: |
+          case "${{ github.event.schedule }}" in
+            '30 3 * * *') echo "slot=morning" >> $GITHUB_OUTPUT;;
+            '0 14 * * *') echo "slot=evening" >> $GITHUB_OUTPUT;;
+            '0 18 * * *') echo "slot=ayah" >> $GITHUB_OUTPUT;;
+            *) echo "slot=${{ inputs.slot }}" >> $GITHUB_OUTPUT;;
+          esac
+      - name: Install ImageMagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+      - name: Render and publish
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          CONTENT_CSV_URL: ${{ vars.CONTENT_CSV_URL }}
+        run: |
+          git config user.name "dhikr-bot"; git config user.email "dhikr-bot@users.noreply.github.com"
+          python3 post.py "${{ steps.s.outputs.slot }}" ${{ inputs.dry_run && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v4
+        with: {name: preview, path: posts/*.jpg, if-no-files-found: ignore}
