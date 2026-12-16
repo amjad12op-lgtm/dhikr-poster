@@ -77,7 +77,8 @@ def build(r, slot):
         caption = f"{ref}\n\n{HASHTAGS}"
     else:
         lab = time_label.split(' · ')[0]
-        post = dict(theme=theme, time=time_label, kind='dhikr', text=r['text'], ref=r.get('ref_ar', ''),
+        top = ' · '.join(x for x in (time_label, r.get('ref_ar', '')) if x)
+        post = dict(theme=theme, time=top, kind='dhikr', text=r['text'], ref='',
                     count=r.get('count_ar', ''))
         extra = ' · '.join(x for x in (r.get('count_ar', ''), r.get('ref_ar', '')) if x)
         caption = f"{lab}\n\n{HASHTAGS}"
