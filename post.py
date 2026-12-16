@@ -11,7 +11,9 @@ import csv, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.reques
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-API = 'https://graph.instagram.com/v25.0'
+# Instagram-Login tokens (IGAA...) use graph.instagram.com; Facebook/system-user tokens (EAA...) use graph.facebook.com.
+_TOK = os.environ.get('IG_ACCESS_TOKEN', '').strip()
+API = 'https://graph.facebook.com/v25.0' if _TOK.startswith('EA') else 'https://graph.instagram.com/v25.0'
 AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 HASHTAGS = '#ذكر #أذكار #قرآن #فاذكروني_أذكركم'
 

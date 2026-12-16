@@ -12,6 +12,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           OLD: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
+          # System-user tokens (EAA...) never expire; only Instagram-Login tokens (IGAA...) need refreshing.
+          case "$OLD" in IG*) ;; *) echo "Token does not need refresh"; exit 0;; esac
           NEW=$(curl -sf "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$OLD" | python3 -c "import json,sys;print(json.load(sys.stdin)['access_token'])")
           echo "::add-mask::$NEW"
           gh secret set IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" --body "$NEW"
