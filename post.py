@@ -73,14 +73,14 @@ def build(r, slot):
         S = q[s - 1]
         text = S['verses'][v - 1]['text']
         ref = f"سورة {S['name']} · {v}"
-        post = dict(theme=theme, time=time_label, kind='quran', text=text, ref=ref, count='')
-        caption = f"{text}\n\n﴿ {ref} ﴾\n\n{HASHTAGS}"
+        post = dict(theme=theme, time=ref, kind='quran', text=text, ref='', count='')
+        caption = f"{ref}\n\n{HASHTAGS}"
     else:
         lab = time_label.split(' · ')[0]
         post = dict(theme=theme, time=time_label, kind='dhikr', text=r['text'], ref=r.get('ref_ar', ''),
                     count=r.get('count_ar', ''))
         extra = ' · '.join(x for x in (r.get('count_ar', ''), r.get('ref_ar', '')) if x)
-        caption = f"{lab}\n\n{r['text']}" + (f"\n\n{extra}" if extra else '') + f"\n\n{HASHTAGS}"
+        caption = f"{lab}\n\n{HASHTAGS}"
     return post, caption
 
 
